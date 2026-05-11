@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>أداة بناء الويدجت — عرب ويلز</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --aw-navy:#0a1f3d;
+  --aw-blue:#1565c0;
+  --aw-green:#0f6e56;
+  --aw-teal:#00897b;
+  --aw-cream:#f5f4f0;
+  --aw-border:#e0e0e0;
+  --aw-text:#1a1a1a;
+  --aw-muted:#888;
+}
+html,body{background:var(--aw-cream);color:var(--aw-text);font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;line-height:1.7;-webkit-font-smoothing:antialiased;direction:rtl}
+
+.header{background:var(--aw-navy);color:#fff;padding:24px 0}
+.header-inner{max-width:1280px;margin:0 auto;padding:0 24px}
+.header h1{font-size:22px;font-weight:700;margin-bottom:4px}
+.header p{font-size:13px;opacity:.7}
+
+.app{max-width:1280px;margin:0 auto;padding:24px;display:grid;grid-template-columns:280px 1fr 360px;gap:20px}
+@media(max-width:1100px){.app{grid-template-columns:1fr;gap:16px}}
+
+.sidebar{background:#fff;border:1px solid var(--aw-border);border-radius:12px;padding:16px;height:fit-content;position:sticky;top:24px}
+@media(max-width:1100px){.sidebar{position:static}}
+.section-label{font-size:10px;font-weight:700;color:var(--aw-muted);letter-spacing:.5px;margin-bottom:10px}
+.template-list{display:flex;flex-direction:column;gap:6px}
+.template-item{padding:10px 12px;border:1px solid var(--aw-border);border-radius:8px;cursor:pointer;transition:all .15s;background:#fff}
+.template-item:hover{border-color:var(--aw-blue);background:#f5f9ff}
+.template-item.active{border-color:var(--aw-navy);background:var(--aw-navy);color:#fff}
+.template-item .ti-name{font-size:12px;font-weight:600;margin-bottom:2px}
+.template-item .ti-desc{font-size:10px;opacity:.7;line-height:1.4}
+.template-item.active .ti-desc{opacity:.85}
+
+.main{display:flex;flex-direction:column;gap:16px;min-width:0}
+.card{background:#fff;border:1px solid var(--aw-border);border-radius:12px;padding:18px}
+.card-title{font-size:13px;font-weight:600;color:var(--aw-navy);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.card-title .badge{font-size:9px;font-weight:700;padding:2px 8px;border-radius:10px;background:var(--aw-cream);color:var(--aw-muted)}
+
+.field{margin-bottom:12px}
+.field label{display:block;font-size:11px;font-weight:600;color:#444;margin-bottom:4px}
+.field input,.field select,.field textarea{width:100%;padding:9px 12px;border:1px solid var(--aw-border);border-radius:6px;font-size:13px;font-family:inherit;background:#fff;direction:rtl}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--aw-blue);box-shadow:0 0 0 2px rgba(21,101,192,.08)}
+.field .helper{font-size:10px;color:var(--aw-muted);margin-top:3px}
+.url-btns{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
+.url-btn{padding:3px 10px;background:var(--aw-cream);border:1px solid var(--aw-border);border-radius:4px;font-size:10px;font-weight:500;cursor:pointer;font-family:inherit;color:var(--aw-navy);transition:background .15s}
+.url-btn:hover{background:#e3f2fd;border-color:var(--aw-blue)}
+
+.preview-area{border:1px dashed var(--aw-border);border-radius:8px;padding:16px;min-height:80px;background:#f9f9f6;direction:rtl}
+
+.output-panel{background:#fff;border:1px solid var(--aw-border);border-radius:12px;padding:16px;height:fit-content;position:sticky;top:24px}
+@media(max-width:1100px){.output-panel{position:static}}
+.tab-row{display:flex;gap:4px;margin-bottom:10px;border-bottom:1px solid var(--aw-border);padding-bottom:6px}
+.tab-btn{padding:5px 12px;background:none;border:none;font-size:11px;font-weight:600;cursor:pointer;border-radius:5px;font-family:inherit;color:var(--aw-muted);transition:all .15s}
+.tab-btn.active{background:var(--aw-navy);color:#fff}
+.code-output{background:#1e1e2e;border-radius:8px;padding:14px;min-height:100px;max-height:400px;overflow:auto}
+.code-output pre{font-family:'Courier New',monospace;font-size:11px;color:#cdd6f4;white-space:pre-wrap;word-break:break-word;line-height:1.6;direction:ltr;text-align:left}
+.copy-btn{padding:5px 12px;background:var(--aw-green);color:#fff;border:none;border-radius:5px;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit;transition:background .15s;margin-top:8px;width:100%}
+.copy-btn:hover{background:#0c5a47}
+
+.brand-info{background:var(--aw-cream);border-radius:8px;padding:12px;font-size:11px;color:#555;margin-top:16px;line-height:1.6}
+.brand-info b{color:var(--aw-navy)}
+
+.density-ref{margin-top:16px;background:var(--aw-cream);border-radius:8px;padding:12px}
+.density-ref .dr-title{font-size:11px;font-weight:700;color:var(--aw-navy);margin-bottom:8px}
+.density-ref ol{padding-right:16px;font-size:10px;color:#555;line-height:2}
+</style>
+</head>
+<body>
+
+<div class="header">
+<div class="header-inner">
+<h1>أداة بناء ويدجت عرب ويلز</h1>
+<p>اختر القالب ← املأ الحقول ← انسخ الكود ← الصقه في ووردبريس</p>
+</div>
+</div>
+
+<div class="app">
+
+  <!-- RIGHT SIDEBAR: TEMPLATES -->
+  <div class="sidebar">
+    <div class="section-label">القوالب</div>
+    <div class="template-list" id="templateList"></div>
+  </div>
+
+  <!-- CENTER: FORM + PREVIEW -->
+  <div class="main">
+    <div class="card">
+      <div class="card-title">إعدادات الويدجت <span class="badge" id="templateBadge">اختر قالب</span></div>
+      <div id="formArea"><p style="color:var(--aw-muted);font-size:12px;text-align:center;padding:20px">← اختر قالب من القائمة</p></div>
+    </div>
+    <div class="card">
+      <div class="card-title">معاينة مباشرة</div>
+      <div class="preview-area" id="previewArea"><p style="color:var(--aw-muted);font-size:12px;text-align:center;padding:20px">المعاينة ستظهر هنا</p></div>
+    </div>
+  </div>
+
+  <!-- LEFT SIDEBAR: CODE OUTPUT -->
+  <aside class="output-panel">
+    <div class="section-label">الكود الناتج</div>
+    <div class="tab-row">
+      <button class="tab-btn active" data-tab="html" onclick="switchTab(this)">HTML</button>
+      <button class="tab-btn" data-tab="react" onclick="switchTab(this)">React</button>
+    </div>
+    <div class="code-output"><pre id="codeOutput">اختر قالب واملأ الحقول لتوليد الكود</pre></div>
+    <button class="copy-btn" onclick="copyCode()">نسخ الكود</button>
+
+    <div class="brand-info">
+      <b>معيار الأزرار</b><br>
+      أبيض + حدود كحلية = سيارات مستعملة للبيع<br>
+      أزرق (#1565c0) = سيارات جديدة للبيع<br>
+      أخضر (#0f6e56) = أعلن مجاناً
+    </div>
+
+    <div class="density-ref">
+      <div class="dr-title">قواعد عدد الويدجت</div>
+      <ol>
+        <li>خبر قصير = ويدجت واحد</li>
+        <li>خبر عادي = ٢ ويدجت</li>
+        <li>مراجعة سيارة = ٣ ويدجت</li>
+        <li>مقارنة = ٤ ويدجت</li>
+        <li>قائمة أفضل = ١ لكل سيارتين</li>
+        <li>مقال مشاهير = ١ لكل ٣ سيارات</li>
+        <li>ويدجت ٦ (النهاية) إلزامي في كل مقال</li>
+      </ol>
+    </div>
+
+  </aside>
+
+</div>
+
+<script>
+const COLORS = {
+  navy: '#0a1f3d',
+  blue: '#1565c0',
+  green: '#0f6e56',
+  teal: '#00897b',
+  cream: '#f5f4f0'
+};
+
+const URL_DEFAULTS = {
+  used_search: 'https://www.arabwheels.sa/used-cars/search/-/',
+  new_search: 'https://www.arabwheels.sa/new-cars-sale/search/-/',
+  sell: 'https://www.arabwheels.sa/used-cars/sell',
+  used_riyadh: 'https://www.arabwheels.sa/used-cars/riyadh/',
+  used_jeddah: 'https://www.arabwheels.sa/used-cars/jeddah/',
+  used_dammam: 'https://www.arabwheels.sa/used-cars/dammam/',
+  used_mecca: 'https://www.arabwheels.sa/used-cars/mecca/',
+  used_medina: 'https://www.arabwheels.sa/used-cars/medina/',
+  used_khobar: 'https://www.arabwheels.sa/used-cars/khobar/',
+  used_tabuk: 'https://www.arabwheels.sa/used-cars/tabuk/',
+  used_abha: 'https://www.arabwheels.sa/used-cars/abha/',
+};
+
+function buildButtonsHTML(usedLabel, usedURL, newLabel, newURL, postURL='https://www.arabwheels.sa/used-cars/sell') {
+  return `<div style="display:flex;gap:8px;flex-wrap:wrap;direction:rtl;font-family:'IBM Plex Sans Arabic',sans-serif;">
+  <a href="${usedURL}" style="display:inline-block;padding:9px 16px;background-color:#ffffff !important;color:#0a1f3d !important;border:1.5px solid #0a1f3d !important;border-radius:6px;font-size:12px;font-weight:600;text-decoration:none !important;font-family:'IBM Plex Sans Arabic',sans-serif;">${usedLabel}</a>
+  <a href="${newURL}" style="display:inline-block;padding:9px 16px;background-color:#1565c0 !important;color:#ffffff !important;border-radius:6px;font-size:12px;font-weight:600;text-decoration:none !important;font-family:'IBM Plex Sans Arabic',sans-serif;">${newLabel}</a>
+  <a href="${postURL}" style="display:inline-block;padding:9px 16px;background-color:#0f6e56 !important;color:#ffffff !important;border-radius:6px;font-size:12px;font-weight:600;text-decoration:none !important;font-family:'IBM Plex Sans Arabic',sans-serif;">أعلن مجاناً</a>
+</div>`;
+}
+
+function escapeHTML(str) {
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+const TEMPLATES = [
+  // -------- 1. NAVY CTA --------
+  {
+    id: 'navy_cta',
+    name: '١. إعلان كحلي — هل تريد الشراء؟',
+    desc: 'مراجعات ومقارنات',
+    fields: [
+      { id: 'headline', label: 'العنوان', type: 'text', default: 'هل تريد شراء هذه السيارة؟' },
+      { id: 'subhead', label: 'الوصف', type: 'text', default: 'تصفح أحدث الأسعار والعروض على عرب ويلز.' },
+      { id: 'car_name', label: 'اسم السيارة (اختياري)', type: 'text', placeholder: 'مثال: هيونداي أزيرا' },
+      { id: 'used_url', label: 'رابط المستعمل', type: 'url', default: URL_DEFAULTS.used_search },
+      { id: 'new_url', label: 'رابط الجديد', type: 'url', default: URL_DEFAULTS.new_search }
+    ],
+    render: (v) => {
+      const usedLabel = v.car_name ? `${v.car_name} مستعملة للبيع` : 'سيارات مستعملة للبيع';
+      const newLabel = v.car_name ? `${v.car_name} جديدة للبيع` : 'سيارات جديدة للبيع';
+      return `<div style="background-color:#0a1f3d !important;border-radius:10px;padding:20px 24px;color:#ffffff !important;font-family:'IBM Plex Sans Arabic',sans-serif;margin:24px 0;direction:rtl;text-align:right;">
+  <div style="font-size:17px;font-weight:600;margin-bottom:4px;color:#ffffff !important;">${escapeHTML(v.headline)}</div>
+  <div style="font-size:13px;opacity:.75;margin-bottom:14px;color:#ffffff !important;">${escapeHTML(v.subhead)}</div>
+  ${buildButtonsHTML(usedLabel, v.used_url, newLabel, v.new_url)}
+</div>`;
+    }
+  },
+
+  // -------- 2. BLUE OUTLINE --------
+  {
+    id: 'blue_outline',
+    name: '٢. إطار أزرق — تحقق من الأسعار',
+    desc: 'أعلى المراجعات',
+    fields: [
+      { id: 'headline', label: 'العنوان', type: 'text', default: 'تحقق من أسعار السيارة' },
+      { id: 'subhead', label: 'الوصف', type: 'text', default: 'تصفح جميع الموديلات على عرب ويلز — جديدة ومستعملة.' },
+      { id: 'car_name', label: 'اسم السيارة (اختياري)', type: 'text', placeholder: 'مثال: تويوتا كامري' },
+      { id: 'used_url', label: 'رابط المستعمل', type: 'url', default: URL_DEFAULTS.used_search },
+      { id: 'new_url', label: 'رابط الجديد', type: 'url', default: URL_DEFAULTS.new_search }
+    ],
+    render: (v) => {
+      const usedLabel = v.car_name ? `${v.car_name} مستعملة للبيع` : 'سيارات مستعملة للبيع';
+      const newLabel = v.car_name ? `${v.car_name} جديدة للبيع` : 'سيارات جديدة للبيع';
+      return `<div style="background-color:#e8f0fb !important;border:2px solid #1565c0;border-radius:10px;padding:18px 22px;font-family:'IBM Plex Sans Arabic',sans-serif;margin:24px 0;direction:rtl;text-align:right;">
+  <div style="font-size:16px;font-weight:600;color:#0d47a1 !important;margin-bottom:3px;">${escapeHTML(v.headline)}</div>
+  <div style="font-size:12px;color:#1565c0 !important;margin-bottom:12px;">${escapeHTML(v.subhead)}</div>
+  ${buildButtonsHTML(usedLabel, v.used_url, newLabel, v.new_url)}
+</div>`;
+    }
+  },
+
+  // -------- 3. TEAL EV --------
+  {
+    id: 'teal_ev',
+    name: '٣. إعلان أخضر مائي — سيارات كهربائية',
+    desc: 'مقالات السيارات الكهربائية',
+    fields: [
+      { id: 'headline', label: 'العنوان', type: 'text', default: 'هل تفكر بالتحول للكهربائية؟' },
+      { id: 'subhead', label: 'الوصف', type: 'text', default: 'تصفح أحدث السيارات الكهربائية على عرب ويلز.' },
+      { id: 'used_url', label: 'رابط المستعمل', type: 'url', default: URL_DEFAULTS.used_search },
+      { id: 'new_url', label: 'رابط الجديد', type: 'url', default: URL_DEFAULTS.new_search }
+    ],
+    render: (v) => `<div style="background-color:#e0f2f1 !important;border:2px solid #00897b;border-radius:10px;padding:18px 22px;font-family:'IBM Plex Sans Arabic',sans-serif;margin:24px 0;direction:rtl;text-align:right;">
+  <div style="font-size:16px;font-weight:600;color:#004d40 !important;margin-bottom:3px;">${escapeHTML(v.headline)}</div>
+  <div style="font-size:12px;color:#00695c !important;margin-bottom:12px;">${escapeHTML(v.subhead)}</div>
+  ${buildButtonsHTML('سيارات كهربائية مستعملة', v.used_url, 'سيارات كهربائية جديدة', v.new_url)}
+</div>`
+  },
+
+  // -------- 4. FUEL/COST --------
+  {
+    id: 'fuel_cost',
+    name: '٤. إعلان تكلفة الوقود',
+    desc: 'مقالات أسعار البنزين والتكلفة',
+    fields: [
+      { id: 'headline', label: 'العنوان', type: 'text', default: 'أسعار الوقود ترتفع؟ حان وقت التغيير.' },
+      { id: 'subhead', label: 'الوصف', type: 'text', default: 'تصفح سيارات اقتصادية في استهلاك الوقود على عرب ويلز.' },
+      { id: 'used_url', label: 'رابط المستعمل', type: 'url', default: URL_DEFAULTS.used_search },
+      { id: 'new_url', label: 'رابط الجديد', type: 'url', default: URL_DEFAULTS.new_search }
+    ],
+    render: (v) => `<div style="background:linear-gradient(135deg,#0a1f3d,#163a6b) !important;border-radius:10px;padding:20px 24px;color:#ffffff !important;font-family:'IBM Plex Sans Arabic',sans-serif;margin:24px 0;direction:rtl;text-align:right;">
+  <div style="font-size:16px;font-weight:600;margin-bottom:4px;color:#ffffff !important;">${escapeHTML(v.headline)}</div>
+  <div style="font-size:12px;opacity:.7;margin-bottom:14px;color:#ffffff !important;">${escapeHTML(v.subhead)}</div>
+  ${buildButtonsHTML('سيارات مستعملة للبيع', v.used_url, 'سيارات جديدة للبيع', v.new_url)}
+</div>`
+  },
+
+  // -------- 5. CITY-SPECIFIC --------
+  {
+    id: 'city_cta',
+    name: '٥. إعلان حسب المدينة',
+    desc: 'مقالات خاصة بمدينة سعودية',
+    fields: [
+      { id: 'city', label: 'اختر المدينة', type: 'select', options: [
+        { v: 'الرياض', label: 'الرياض', url: URL_DEFAULTS.used_riyadh },
+        { v: 'جدة', label: 'جدة', url: URL_DEFAULTS.used_jeddah },
+        { v: 'الدمام', label: 'الدمام', url: URL_DEFAULTS.used_dammam },
+        { v: 'مكة المكرمة', label: 'مكة المكرمة', url: URL_DEFAULTS.used_mecca },
+        { v: 'المدينة المنورة', label: 'المدينة المنورة', url: URL_DEFAULTS.used_medina },
+        { v: 'الخبر', label: 'الخبر', url: URL_DEFAULTS.used_khobar },
+        { v: 'تبوك', label: 'تبوك', url: URL_DEFAULTS.used_tabuk },
+        { v: 'أبها', label: 'أبها', url: URL_DEFAULTS.used_abha },
+      ]},
+      { id: 'subhead', label: 'الوصف', type: 'text', default: 'تصفح آلاف السيارات القريبة منك على عرب ويلز.' }
+    ],
+    render: (v) => {
+      const cityOpts = TEMPLATES.find(t => t.id === 'city_cta').fields[0].options;
+      const cityData = cityOpts.find(o => o.v === v.city) || cityOpts[0];
+      return `<div style="background-color:#0a1f3d !important;border-radius:10px;padding:18px 22px;color:#ffffff !important;font-family:'IBM Plex Sans Arabic',sans-serif;margin:24px 0;direction:rtl;text-align:right;">
+  <div style="font-size:16px;font-weight:600;margin-bottom:3px;color:#ffffff !important;">هل تبحث عن سيارة في ${escapeHTML(v.city)}؟</div>
+  <div style="font-size:12px;opacity:.75;margin-bottom:12px;color:#ffffff !important;">${escapeHTML(v.subhead)}</div>
+  ${buildButtonsHTML(`سيارات مستعملة في ${v.city}`, cityData.url, 'سيارات جديدة للبيع', URL_DEFAULTS.new_search)}
+</div>`;
+    }
+  },
+
+  // -------- 6. END-OF-ARTICLE GREEN --------
+  {
+    id: 'end_green',
+    name: '٦. إعلان نهاية المقال (إلزامي)',
+    desc: 'إلزامي — نهاية كل مقال',
+    fields: [
+      { id: 'headline', label: 'العنوان', type: 'text', default: 'هل تفكر بتغيير سيارتك؟' },
+      { id: 'subhead', label: 'الوصف', type: 'text', default: 'تصفح آلاف السيارات على عرب ويلز — أو أعلن عن سيارتك مجاناً.' }
+    ],
+    render: (v) => `<div style="background-color:#ffffff !important;border:2px solid #0f6e56;border-radius:10px;padding:18px 22px;font-family:'IBM Plex Sans Arabic',sans-serif;margin:24px 0;direction:rtl;text-align:right;">
+  <div style="font-size:16px;font-weight:600;color:#1b5e20 !important;margin-bottom:3px;">${escapeHTML(v.headline)}</div>
+  <div style="font-size:12px;color:#555555 !important;margin-bottom:12px;">${escapeHTML(v.subhead)}</div>
+  ${buildButtonsHTML('سيارات مستعملة للبيع', URL_DEFAULTS.used_search, 'سيارات جديدة للبيع', URL_DEFAULTS.new_search)}
+</div>`
+  },
+
+  // -------- 7. INLINE BUTTONS --------
+  {
+    id: 'inline_buttons',
+    name: '٧. صف أزرار مباشر',
+    desc: 'بعد جدول المواصفات أو كل سيارة',
+    fields: [
+      { id: 'car_name', label: 'اسم السيارة', type: 'text', default: 'تويوتا كامري' },
+      { id: 'used_url', label: 'رابط المستعمل', type: 'url', default: URL_DEFAULTS.used_search },
+      { id: 'new_url', label: 'رابط الجديد', type: 'url', default: URL_DEFAULTS.new_search }
+    ],
+    render: (v) => `<div style="display:flex;gap:8px;flex-wrap:wrap;margin:16px 0;font-family:'IBM Plex Sans Arabic',sans-serif;direction:rtl;">
+  <a href="${v.used_url}" style="display:inline-block;padding:9px 18px;background-color:#ffffff !important;color:#0a1f3d !important;border:1.5px solid #0a1f3d !important;border-radius:6px;font-size:13px;font-weight:600;text-decoration:none !important;font-family:'IBM Plex Sans Arabic',sans-serif;">${escapeHTML(v.car_name)} مستعملة للبيع</a>
+  <a href="${v.new_url}" style="display:inline-block;padding:9px 18px;background-color:#1565c0 !important;color:#ffffff !important;border-radius:6px;font-size:13px;font-weight:600;text-decoration:none !important;font-family:'IBM Plex Sans Arabic',sans-serif;">${escapeHTML(v.car_name)} جديدة للبيع</a>
+  <a href="https://www.arabwheels.sa/used-cars/sell" style="display:inline-block;padding:9px 18px;background-color:#0f6e56 !important;color:#ffffff !important;border-radius:6px;font-size:13px;font-weight:600;text-decoration:none !important;font-family:'IBM Plex Sans Arabic',sans-serif;">أعلن مجاناً</a>
+</div>`
+  },
+
+  // -------- 8. COMPETITOR PILLS --------
+  {
+    id: 'competitor_pills',
+    name: '٨. روابط سيارات منافسة',
+    desc: 'بعد المقارنات',
+    fields: [
+      { id: 'label', label: 'عنوان القسم', type: 'text', default: 'استكشف أيضاً على عرب ويلز' },
+      { id: 'pill1_name', label: 'السيارة ١', type: 'text', placeholder: 'مثال: تويوتا كامري' },
+      { id: 'pill1_url', label: 'الرابط ١', type: 'url', placeholder: 'https://www.arabwheels.sa/en/new-cars-sale/toyota-camry-2026-for-sale-in-riyadh-' },
+      { id: 'pill2_name', label: 'السيارة ٢', type: 'text', placeholder: 'مثال: هوندا أكورد' },
+      { id: 'pill2_url', label: 'الرابط ٢', type: 'url', placeholder: '' },
+      { id: 'pill3_name', label: 'السيارة ٣', type: 'text', placeholder: 'مثال: كيا K5' },
+      { id: 'pill3_url', label: 'الرابط ٣', type: 'url', placeholder: '' },
+      { id: 'pill4_name', label: 'السيارة ٤ (اختياري)', type: 'text', placeholder: '' },
+      { id: 'pill4_url', label: 'الرابط ٤', type: 'url', placeholder: '' },
+    ],
+    render: (v) => {
+      const pills = [];
+      for (let i = 1; i <= 4; i++) {
+        if (v[`pill${i}_name`]) {
+          pills.push(`<a href="${v[`pill${i}_url`]}" style="padding:6px 16px;border:1px solid #ccc;border-radius:20px;font-size:12px;font-weight:500;color:#333333 !important;text-decoration:none !important;background-color:#ffffff !important;font-family:'IBM Plex Sans Arabic',sans-serif;">${escapeHTML(v[`pill${i}_name`])}</a>`);
+        }
+      }
+      return `<div style="margin:20px 0;font-family:'IBM Plex Sans Arabic',sans-serif;direction:rtl;text-align:right;">
+  <div style="font-size:11px;font-weight:700;color:#888;letter-spacing:.5px;margin-bottom:8px;">${escapeHTML(v.label)}</div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap;">
+    ${pills.join('\n    ')}
+  </div>
+</div>`;
+    }
+  },
+
+  // -------- 9. VIEW LISTINGS CARD --------
+  {
+    id: 'listing_card',
+    name: '٩. بطاقة عرض السيارة',
+    desc: 'في قوائم "أفضل ٥" بعد كل سيارة',
+    fields: [
+      { id: 'car_name', label: 'اسم السيارة', type: 'text', default: 'هيونداي أزيرا' },
+      { id: 'price_range', label: 'نطاق السعر', type: 'text', default: 'يبدأ من ١٣٥,٠٠٠ ⃁' },
+      { id: 'used_url', label: 'رابط المستعمل', type: 'url', default: URL_DEFAULTS.used_search },
+      { id: 'new_url', label: 'رابط الجديد', type: 'url', default: URL_DEFAULTS.new_search }
+    ],
+    render: (v) => `<div style="background-color:#ffffff !important;border:2px solid #e0e0e0;border-radius:10px;padding:16px 20px;font-family:'IBM Plex Sans Arabic',sans-serif;margin:16px 0;direction:rtl;text-align:right;">
+  <div style="font-size:15px;font-weight:600;color:#333333 !important;margin-bottom:2px;">${escapeHTML(v.car_name)} على عرب ويلز</div>
+  <div style="font-size:12px;color:#888888 !important;margin-bottom:12px;">${escapeHTML(v.price_range)}</div>
+  ${buildButtonsHTML(`${v.car_name} مستعملة`, v.used_url, `${v.car_name} جديدة`, v.new_url)}
+</div>`
+  },
+
+  // -------- 10. COMPARISON VERDICT --------
+  {
+    id: 'comparison_verdict',
+    name: '١٠. نتيجة المقارنة',
+    desc: 'نهاية مقال المقارنة فقط',
+    fields: [
+      { id: 'subhead', label: 'الوصف', type: 'text', default: 'قارن الأسعار وتصفح العروض المتوفرة على عرب ويلز.' },
+      { id: 'car_a_name', label: 'اسم السيارة أ', type: 'text', default: 'تويوتا كامري' },
+      { id: 'car_a_used_url', label: 'رابط مستعمل أ', type: 'url', default: URL_DEFAULTS.used_search },
+      { id: 'car_a_new_url', label: 'رابط جديد أ', type: 'url', default: URL_DEFAULTS.new_search },
+      { id: 'car_b_name', label: 'اسم السيارة ب', type: 'text', default: 'هيونداي سوناتا' },
+      { id: 'car_b_used_url', label: 'رابط مستعمل ب', type: 'url', default: URL_DEFAULTS.used_search },
+      { id: 'car_b_new_url', label: 'رابط جديد ب', type: 'url', default: URL_DEFAULTS.new_search }
+    ],
+    render: (v) => `<div style="background-color:#0a1f3d !important;border-radius:10px;padding:20px 24px;color:#ffffff !important;font-family:'IBM Plex Sans Arabic',sans-serif;margin:24px 0;direction:rtl;text-align:right;">
+  <div style="font-size:17px;font-weight:600;margin-bottom:4px;color:#ffffff !important;">هل اتخذت قرارك؟</div>
+  <div style="font-size:12px;opacity:.75;margin-bottom:14px;color:#ffffff !important;">${escapeHTML(v.subhead)}</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <a href="${v.car_a_used_url}" style="display:inline-block;padding:9px 16px;background-color:#ffffff !important;color:#0a1f3d !important;border:1.5px solid #0a1f3d !important;border-radius:6px;font-size:12px;font-weight:600;text-decoration:none !important;font-family:'IBM Plex Sans Arabic',sans-serif;">${escapeHTML(v.car_a_name)} — مستعملة</a>
+    <a href="${v.car_a_new_url}" style="display:inline-block;padding:9px 16px;background-color:#1565c0 !important;color:#ffffff !important;border-radius:6px;font-size:12px;font-weight:600;text-decoration:none !important;font-family:'IBM Plex Sans Arabic',sans-serif;">${escapeHTML(v.car_a_name)} — جديدة</a>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+    <a href="${v.car_b_used_url}" style="display:inline-block;padding:9px 16px;background-color:#ffffff !important;color:#0a1f3d !important;border:1.5px solid #0a1f3d !important;border-radius:6px;font-size:12px;font-weight:600;text-decoration:none !important;font-family:'IBM Plex Sans Arabic',sans-serif;">${escapeHTML(v.car_b_name)} — مستعملة</a>
+    <a href="${v.car_b_new_url}" style="display:inline-block;padding:9px 16px;background-color:#1565c0 !important;color:#ffffff !important;border-radius:6px;font-size:12px;font-weight:600;text-decoration:none !important;font-family:'IBM Plex Sans Arabic',sans-serif;">${escapeHTML(v.car_b_name)} — جديدة</a>
+  </div>
+  <div style="margin-top:10px;">
+    <a href="https://www.arabwheels.sa/used-cars/sell" style="display:inline-block;padding:9px 18px;background-color:#0f6e56 !important;color:#ffffff !important;border-radius:6px;font-size:13px;font-weight:600;text-decoration:none !important;font-family:'IBM Plex Sans Arabic',sans-serif;">أعلن مجاناً</a>
+  </div>
+</div>`
+  },
+];
+
+// ============================================================
+// UI ENGINE
+// ============================================================
+let activeTemplate = null;
+let activeTab = 'html';
+
+function initTemplateList() {
+  const list = document.getElementById('templateList');
+  list.innerHTML = TEMPLATES.map((t, i) => `
+    <div class="template-item" data-idx="${i}" onclick="selectTemplate(${i})">
+      <div class="ti-name">${t.name}</div>
+      <div class="ti-desc">${t.desc}</div>
+    </div>
+  `).join('');
+}
+
+function selectTemplate(idx) {
+  activeTemplate = idx;
+  const t = TEMPLATES[idx];
+  document.querySelectorAll('.template-item').forEach(el => el.classList.remove('active'));
+  document.querySelector(`.template-item[data-idx="${idx}"]`).classList.add('active');
+  document.getElementById('templateBadge').textContent = t.name;
+
+  // Build form
+  const form = document.getElementById('formArea');
+  form.innerHTML = t.fields.map(f => {
+    if (f.type === 'select') {
+      return `<div class="field"><label>${f.label}</label><select id="f_${f.id}" onchange="updatePreview()">
+        ${f.options.map(o => `<option value="${o.v}">${o.label}</option>`).join('')}
+      </select></div>`;
+    }
+    return `<div class="field"><label>${f.label}</label><input type="${f.type === 'url' ? 'url' : 'text'}" id="f_${f.id}" value="${f.default || ''}" placeholder="${f.placeholder || ''}" oninput="updatePreview()"></div>`;
+  }).join('');
+
+  updatePreview();
+}
+
+function getFieldValues() {
+  const t = TEMPLATES[activeTemplate];
+  const v = {};
+  t.fields.forEach(f => {
+    const el = document.getElementById('f_' + f.id);
+    v[f.id] = el ? el.value : (f.default || '');
+  });
+  return v;
+}
+
+function updatePreview() {
+  if (activeTemplate === null) return;
+  const t = TEMPLATES[activeTemplate];
+  const v = getFieldValues();
+  const html = t.render(v);
+
+  document.getElementById('previewArea').innerHTML = html;
+
+  if (activeTab === 'html') {
+    document.getElementById('codeOutput').textContent = html;
+  } else {
+    document.getElementById('codeOutput').textContent = getReactCode(t, v, html);
+  }
+}
+
+function getReactCode(t, v, html) {
+  return `// React Component — ${t.name}\nimport React from 'react';\n\nexport default function ArabWheelsWidget() {\n  return (\n    <div dangerouslySetInnerHTML={{ __html: \`${html.replace(/`/g, '\\`')}\` }} />\n  );\n}`;
+}
+
+function switchTab(btn) {
+  activeTab = btn.dataset.tab;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  updatePreview();
+}
+
+function copyCode() {
+  const code = document.getElementById('codeOutput').textContent;
+  navigator.clipboard.writeText(code).then(() => {
+    const btn = document.querySelector('.copy-btn');
+    btn.textContent = 'تم النسخ! ✓';
+    setTimeout(() => { btn.textContent = 'نسخ الكود'; }, 2000);
+  });
+}
+
+// Init
+initTemplateList();
+</script>
+
+</body>
+</html>

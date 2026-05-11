@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>ArabWheels Widget Builder</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --aw-navy:#0a1f3d;
+  --aw-blue:#1565c0;
+  --aw-green:#0f6e56;
+  --aw-teal:#00897b;
+  --aw-cream:#f5f4f0;
+  --aw-border:#e0e0e0;
+  --aw-text:#1a1a1a;
+  --aw-muted:#888;
+}
+html,body{background:var(--aw-cream);color:var(--aw-text);font-family:'DM Sans',system-ui,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased}
+
+/* HEADER */
+.header{background:var(--aw-navy);color:#fff;padding:24px 0}
+.header-inner{max-width:1280px;margin:0 auto;padding:0 24px}
+.header h1{font-size:22px;font-weight:700;margin-bottom:4px}
+.header p{font-size:13px;opacity:.7}
+
+/* LAYOUT */
+.app{max-width:1280px;margin:0 auto;padding:24px;display:grid;grid-template-columns:280px 1fr 360px;gap:20px}
+@media (max-width:1100px){.app{grid-template-columns:1fr;gap:16px}}
+
+/* SIDEBAR — TEMPLATES */
+.sidebar{background:#fff;border:1px solid var(--aw-border);border-radius:12px;padding:16px;height:fit-content;position:sticky;top:24px}
+@media (max-width:1100px){.sidebar{position:static}}
+.section-label{font-size:10px;font-weight:700;color:var(--aw-muted);letter-spacing:.5px;margin-bottom:10px;text-transform:uppercase}
+.template-list{display:flex;flex-direction:column;gap:6px}
+.template-item{padding:10px 12px;border:1px solid var(--aw-border);border-radius:8px;cursor:pointer;transition:all .15s;background:#fff}
+.template-item:hover{border-color:var(--aw-blue);background:#f5f9ff}
+.template-item.active{border-color:var(--aw-navy);background:var(--aw-navy);color:#fff}
+.template-item .ti-name{font-size:12px;font-weight:600;margin-bottom:2px}
+.template-item .ti-desc{font-size:10px;opacity:.7;line-height:1.4}
+.template-item.active .ti-desc{opacity:.85}
+
+/* MAIN — FORM + PREVIEW */
+.main{display:flex;flex-direction:column;gap:16px;min-width:0}
+
+.card{background:#fff;border:1px solid var(--aw-border);border-radius:12px;padding:18px}
+.card-title{font-size:13px;font-weight:600;color:var(--aw-navy);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.card-title .badge{font-size:9px;font-weight:700;padding:2px 8px;border-radius:10px;background:var(--aw-cream);color:var(--aw-muted)}
+
+/* FORM */
+.form-grid{display:flex;flex-direction:column;gap:12px}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:11px;font-weight:600;color:#444;display:flex;align-items:center;justify-content:space-between}
+.field label .hint{font-size:10px;font-weight:400;color:var(--aw-muted)}
+.field input,.field textarea,.field select{width:100%;padding:9px 12px;border:1px solid var(--aw-border);border-radius:6px;font-size:13px;font-family:inherit;background:#fff;color:var(--aw-text);transition:border-color .15s}
+.field input:focus,.field textarea:focus,.field select:focus{outline:none;border-color:var(--aw-blue)}
+.field textarea{resize:vertical;min-height:60px}
+.field-group{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:600px){.field-group{grid-template-columns:1fr}}
+
+/* QUICK URL HELPER */
+.url-helper{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.url-helper button{font-size:9px;padding:3px 8px;border:1px solid var(--aw-border);background:#fff;color:#555;border-radius:10px;cursor:pointer;font-family:inherit}
+.url-helper button:hover{background:var(--aw-cream);border-color:var(--aw-blue);color:var(--aw-blue)}
+
+/* PREVIEW */
+.preview-container{background:#fafaf7;border:1px dashed #ccc;border-radius:10px;padding:18px;min-height:120px}
+.preview-empty{text-align:center;color:#aaa;font-size:12px;padding:30px 0}
+
+/* RIGHT PANEL — OUTPUT */
+.output-panel{display:flex;flex-direction:column;gap:16px}
+.tabs{display:flex;gap:0;background:var(--aw-cream);padding:3px;border-radius:8px;border:1px solid var(--aw-border)}
+.tab{flex:1;padding:7px 8px;text-align:center;font-size:11px;font-weight:600;color:#555;border-radius:6px;cursor:pointer;transition:all .15s;border:none;background:transparent;font-family:inherit}
+.tab.active{background:#fff;color:var(--aw-navy);box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.tab:hover:not(.active){color:var(--aw-navy)}
+
+.code-box{background:#1e1e2e;border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.code-head{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:#2a2a3e}
+.code-head span{font-size:10px;font-weight:600;color:#888}
+.copy-btn{padding:5px 12px;background:var(--aw-green);color:#fff;border:none;border-radius:5px;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit;transition:background .15s}
+.copy-btn:hover{background:#0c5a47}
+.copy-btn.copied{background:#444}
+.code-body{padding:14px;overflow-x:auto;max-height:340px;overflow-y:auto}
+.code-body pre{font-family:'Courier New',monospace;font-size:10.5px;color:#cdd6f4;line-height:1.6;white-space:pre-wrap;word-break:break-word}
+
+/* INSTRUCTIONS */
+.instructions{background:#fff8e1;border:1px solid #f9a825;border-radius:8px;padding:12px 14px;font-size:11px;color:#6d4c00;line-height:1.6}
+.instructions b{color:#e65100;display:block;margin-bottom:4px;font-size:11px}
+.instructions ol{margin:6px 0 0 16px}
+.instructions li{margin-bottom:3px}
+
+/* HOW IT RENDERS NOTE */
+.platforms{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.platform-pill{padding:3px 9px;background:var(--aw-cream);border:1px solid var(--aw-border);border-radius:10px;font-size:10px;font-weight:600;color:#555;display:flex;align-items:center;gap:4px}
+.platform-pill svg{width:10px;height:10px}
+
+/* BRAND CONSTANTS */
+.brand-info{font-size:10px;color:var(--aw-muted);padding:8px 12px;background:var(--aw-cream);border-radius:6px;margin-top:10px;line-height:1.5}
+.brand-info b{color:var(--aw-navy)}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <h1>ArabWheels widget builder</h1>
+    <p>Pick a template, fill in the fields, copy the code. No HTML knowledge needed.</p>
+  </div>
+</div>
+
+<div class="app">
+
+  <!-- ============ LEFT: TEMPLATES ============ -->
+  <aside class="sidebar">
+    <div class="section-label">1. Pick a template</div>
+    <div class="template-list" id="templateList"></div>
+    <div class="brand-info">
+      <b>Button color standard</b><br>
+      White + navy border = Used Cars for Sale<br>
+      Blue (#1565c0) = New Cars for Sale<br>
+      Green (#0f6e56) = Post Your Ad
+    </div>
+  </aside>
+
+  <!-- ============ MIDDLE: FORM + PREVIEW ============ -->
+  <main class="main">
+
+    <div class="card">
+      <div class="card-title">
+        <span>2. Fill in the details</span>
+        <span class="badge" id="templateBadge">No template selected</span>
+      </div>
+      <div id="formContainer" class="form-grid">
+        <p style="font-size:13px;color:var(--aw-muted);text-align:center;padding:30px 0">Select a template from the left to begin.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Live preview</span>
+        <span class="badge">How it will look on the blog</span>
+      </div>
+      <div class="preview-container" id="preview">
+        <div class="preview-empty">Preview will appear here</div>
+      </div>
+      <div class="platforms">
+        <div class="platform-pill">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          Web (WordPress)
+        </div>
+        <div class="platform-pill">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+          iOS / Android (WebView)
+        </div>
+        <div class="platform-pill">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/></svg>
+          React / Next.js
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ============ RIGHT: OUTPUT CODE ============ -->
+  <aside class="output-panel">
+
+    <div class="card" style="padding:14px">
+      <div class="card-title" style="margin-bottom:10px">3. Copy your code</div>
+      <div class="tabs">
+        <button class="tab active" data-format="html">HTML</button>
+        <button class="tab" data-format="react">React</button>
+        <button class="tab" data-format="rn">React Native</button>
+      </div>
+    </div>
+
+    <div class="code-box">
+      <div class="code-head">
+        <span id="codeHeadLabel">Output code</span>
+        <button class="copy-btn" id="copyBtn">Copy</button>
+      </div>
+      <div class="code-body">
+        <pre id="codeOutput">Select a template to see the code.</pre>
+      </div>
+    </div>
+
+    <div class="instructions">
+      <b>How to use in WordPress</b>
+      <ol>
+        <li>Open the blog post in WordPress editor</li>
+        <li>Click the + button where you want the widget</li>
+        <li>Search for "Custom HTML" block</li>
+        <li>Click Copy above and paste it in</li>
+        <li>Click Update to publish</li>
+      </ol>
+    </div>
+
+  </aside>
+
+</div>
+
+<script>
+// ============================================================
+// TEMPLATE DEFINITIONS
+// ============================================================
+// Each template defines: id, name, description, fields, render
+// Fields generate the form. Render builds the preview + code.
+// ============================================================
+
+const COLORS = {
+  navy: '#0a1f3d',
+  blue: '#1565c0',
+  green: '#0f6e56',
+  teal: '#00897b',
+  cream: '#f5f4f0'
+};
+
+const URL_DEFAULTS = {
+  used_search: 'https://www.arabwheels.ae/used-cars/search/-/',
+  new_search: 'https://www.arabwheels.ae/new-cars/',
+  sell: 'https://www.arabwheels.ae/used-cars/sell',
+  used_dubai: 'https://www.arabwheels.ae/used-cars/dubai/45262',
+  used_sharjah: 'https://www.arabwheels.ae/used-cars/sharjah/45301',
+  used_abu_dhabi: 'https://www.arabwheels.ae/used-cars/abu-dhabi/45224',
+  used_ajman: 'https://www.arabwheels.ae/used-cars/ajman/45236',
+  used_fujairah: 'https://www.arabwheels.ae/used-cars/fujairah/45275',
+  used_rak: 'https://www.arabwheels.ae/used-cars/ras-al-khaimah/45288',
+  used_aluq: 'https://www.arabwheels.ae/used-cars/umm-al-quwain/45314',
+  used_alain: 'https://www.arabwheels.ae/used-cars/al-ain/45249'
+};
+
+// ----- helper to render the standard 3-button preview -----
+function buildButtonsHTML(usedLabel, usedURL, newLabel, newURL, postURL='https://www.arabwheels.ae/used-cars/sell') {
+  return `<div style="display:flex;gap:8px;flex-wrap:wrap;">
+  <a href="${usedURL}" style="display:inline-block;padding:9px 16px;background-color:#ffffff !important;color:#0a1f3d !important;border:1.5px solid #0a1f3d !important;border-radius:6px;font-size:12px;font-weight:600;text-decoration:none !important;">${usedLabel}</a>
+  <a href="${newURL}" style="display:inline-block;padding:9px 16px;background-color:#1565c0 !important;color:#ffffff !important;border-radius:6px;font-size:12px;font-weight:600;text-decoration:none !important;">${newLabel}</a>
+  <a href="${postURL}" style="display:inline-block;padding:9px 16px;background-color:#0f6e56 !important;color:#ffffff !important;border-radius:6px;font-size:12px;font-weight:600;text-decoration:none !important;">Post Your Ad</a>
+</div>`;
+}
+
+// ============================================================
+// TEMPLATES
+// ============================================================
+const TEMPLATES = [
+  // -------- 1. NAVY READY TO BUY --------
+  {
+    id: 'navy_cta',
+    name: 'Navy "Ready to buy" CTA',
+    desc: 'For review and comparison articles',
+    fields: [
+      { id: 'car_name', label: 'Car model name', type: 'text', placeholder: 'e.g. HAVAL H9', default: 'HAVAL H9' },
+      { id: 'headline', label: 'Headline', type: 'text', placeholder: 'Ready to buy the HAVAL H9?', default: 'Ready to buy the HAVAL H9?' },
+      { id: 'subhead', label: 'Description', type: 'textarea', placeholder: 'Short description', default: 'Check the latest prices and listings on ArabWheels.' },
+      { id: 'used_url', label: 'Used car URL', type: 'url', placeholder: URL_DEFAULTS.used_search, default: URL_DEFAULTS.used_search, helper: 'used' },
+      { id: 'new_url', label: 'New car URL', type: 'url', placeholder: URL_DEFAULTS.new_search, default: URL_DEFAULTS.new_search, helper: 'new' }
+    ],
+    render: (v) => {
+      const usedLabel = v.car_name ? `Used ${v.car_name} for Sale` : 'Used Cars for Sale';
+      const newLabel = v.car_name ? `New ${v.car_name} for Sale` : 'New Cars for Sale';
+      return `<div style="background-color:#0a1f3d !important;border-radius:10px;padding:20px 24px;color:#ffffff !important;font-family:sans-serif;margin:24px 0;">
+  <div style="font-size:17px;font-weight:600;margin-bottom:4px;color:#ffffff !important;">${escapeHTML(v.headline)}</div>
+  <div style="font-size:13px;opacity:.75;margin-bottom:14px;color:#ffffff !important;">${escapeHTML(v.subhead)}</div>
+  ${buildButtonsHTML(usedLabel, v.used_url, newLabel, v.new_url)}
+</div>`;
+    }
+  },
+
+  // -------- 2. BLUE OUTLINE --------
+  {
+    id: 'blue_outline',
+    name: 'Blue "Check prices" CTA',
+    desc: 'For top of review articles',
+    fields: [
+      { id: 'car_name', label: 'Car model name', type: 'text', default: 'Jetour T1' },
+      { id: 'headline', label: 'Headline', type: 'text', default: 'Already interested? Check Jetour T1 prices now' },
+      { id: 'subhead', label: 'Description (with price)', type: 'textarea', default: 'Jetour T1 starts from AED 109,000. View specs and dealer info on ArabWheels.' },
+      { id: 'used_url', label: 'Used car URL', type: 'url', default: URL_DEFAULTS.used_search, helper: 'used' },
+      { id: 'new_url', label: 'New car URL', type: 'url', default: URL_DEFAULTS.new_search, helper: 'new' }
+    ],
+    render: (v) => {
+      const usedLabel = v.car_name ? `Used ${v.car_name} for Sale` : 'Used Cars for Sale';
+      const newLabel = v.car_name ? `New ${v.car_name} for Sale` : 'New Cars for Sale';
+      return `<div style="background-color:#e8f0fb !important;border:2px solid #1565c0;border-radius:10px;padding:18px 22px;font-family:sans-serif;margin:24px 0;">
+  <div style="font-size:16px;font-weight:600;color:#0d47a1 !important;margin-bottom:3px;">${escapeHTML(v.headline)}</div>
+  <div style="font-size:12px;color:#1565c0 !important;margin-bottom:12px;">${escapeHTML(v.subhead)}</div>
+  ${buildButtonsHTML(usedLabel, v.used_url, newLabel, v.new_url)}
+</div>`;
+    }
+  },
+
+  // -------- 3. TEAL EV --------
+  {
+    id: 'teal_ev',
+    name: 'Teal "Go electric" CTA',
+    desc: 'For EV articles and fuel-related posts',
+    fields: [
+      { id: 'headline', label: 'Headline', type: 'text', default: 'Thinking about going electric?' },
+      { id: 'subhead', label: 'Description', type: 'textarea', default: 'With 600 new chargers coming to Dubai, there\'s never been a better time.' },
+      { id: 'used_url', label: 'Used EVs URL', type: 'url', default: URL_DEFAULTS.used_search, helper: 'used' },
+      { id: 'new_url', label: 'New EVs URL', type: 'url', default: 'https://www.arabwheels.ae/new-cars/tesla/', helper: 'new' }
+    ],
+    render: (v) => `<div style="background-color:#e0f2f1 !important;border:2px solid #00897b;border-radius:10px;padding:18px 22px;font-family:sans-serif;margin:24px 0;">
+  <div style="font-size:16px;font-weight:600;color:#004d40 !important;margin-bottom:3px;">${escapeHTML(v.headline)}</div>
+  <div style="font-size:12px;color:#00695c !important;margin-bottom:12px;">${escapeHTML(v.subhead)}</div>
+  ${buildButtonsHTML('Used EVs for Sale', v.used_url, 'New EVs for Sale', v.new_url)}
+</div>`
+  },
+
+  // -------- 4. FUEL/COST --------
+  {
+    id: 'fuel_cost',
+    name: 'Fuel costs / cost-of-ownership CTA',
+    desc: 'For fuel, parking, fines articles',
+    fields: [
+      { id: 'headline', label: 'Headline', type: 'text', default: 'Fuel costs rising? Time to switch to something efficient.' },
+      { id: 'subhead', label: 'Description', type: 'textarea', default: 'Browse fuel-efficient cars on ArabWheels — hybrids, EVs, and economical sedans.' },
+      { id: 'used_url', label: 'Used car URL', type: 'url', default: URL_DEFAULTS.used_search, helper: 'used' },
+      { id: 'new_url', label: 'New car URL', type: 'url', default: URL_DEFAULTS.new_search, helper: 'new' }
+    ],
+    render: (v) => `<div style="background:linear-gradient(135deg,#0a1f3d,#163a6b) !important;border-radius:10px;padding:20px 24px;color:#ffffff !important;font-family:sans-serif;margin:24px 0;">
+  <div style="font-size:16px;font-weight:600;margin-bottom:4px;color:#ffffff !important;">${escapeHTML(v.headline)}</div>
+  <div style="font-size:12px;opacity:.7;margin-bottom:14px;color:#ffffff !important;">${escapeHTML(v.subhead)}</div>
+  ${buildButtonsHTML('Used Cars for Sale', v.used_url, 'New Cars for Sale', v.new_url)}
+</div>`
+  },
+
+  // -------- 5. CITY-SPECIFIC --------
+  {
+    id: 'city_cta',
+    name: 'Location-specific CTA (city)',
+    desc: 'For emirate-specific articles',
+    fields: [
+      { id: 'city', label: 'City / Emirate', type: 'select', options: [
+        { v: 'Dubai', url: URL_DEFAULTS.used_dubai },
+        { v: 'Sharjah', url: URL_DEFAULTS.used_sharjah },
+        { v: 'Abu Dhabi', url: URL_DEFAULTS.used_abu_dhabi },
+        { v: 'Ajman', url: URL_DEFAULTS.used_ajman },
+        { v: 'Fujairah', url: URL_DEFAULTS.used_fujairah },
+        { v: 'Ras Al Khaimah', url: URL_DEFAULTS.used_rak },
+        { v: 'Umm Al Quwain', url: URL_DEFAULTS.used_aluq },
+        { v: 'Al Ain', url: URL_DEFAULTS.used_alain }
+      ], default: 'Dubai' },
+      { id: 'subhead', label: 'Description', type: 'textarea', default: 'Browse cars listed by owners. New listings every day on ArabWheels.' }
+    ],
+    render: (v) => {
+      const cityOpts = TEMPLATES.find(t => t.id === 'city_cta').fields[0].options;
+      const cityData = cityOpts.find(o => o.v === v.city) || cityOpts[0];
+      return `<div style="background-color:#0a1f3d !important;border-radius:10px;padding:18px 22px;color:#ffffff !important;font-family:sans-serif;margin:24px 0;">
+  <div style="font-size:16px;font-weight:600;margin-bottom:3px;color:#ffffff !important;">Looking for a car in ${escapeHTML(v.city)}?</div>
+  <div style="font-size:12px;opacity:.75;margin-bottom:12px;color:#ffffff !important;">${escapeHTML(v.subhead)}</div>
+  ${buildButtonsHTML(`Used Cars in ${v.city}`, cityData.url, 'New Cars for Sale', URL_DEFAULTS.new_search)}
+</div>`;
+    }
+  },
+
+  // -------- 6. END OF ARTICLE GREEN --------
+  {
+    id: 'end_green',
+    name: 'End-of-article green CTA',
+    desc: 'Universal — use on every article',
+    fields: [
+      { id: 'headline', label: 'Headline', type: 'text', default: 'Thinking of switching cars?' },
+      { id: 'subhead', label: 'Description', type: 'textarea', default: 'Browse thousands of cars on ArabWheels — or sell yours for free.' }
+    ],
+    render: (v) => `<div style="background-color:#ffffff !important;border:2px solid #0f6e56;border-radius:10px;padding:18px 22px;font-family:sans-serif;margin:24px 0;">
+  <div style="font-size:16px;font-weight:600;color:#1b5e20 !important;margin-bottom:3px;">${escapeHTML(v.headline)}</div>
+  <div style="font-size:12px;color:#555555 !important;margin-bottom:12px;">${escapeHTML(v.subhead)}</div>
+  ${buildButtonsHTML('Used Cars for Sale', URL_DEFAULTS.used_search, 'New Cars for Sale', URL_DEFAULTS.new_search)}
+</div>`
+  },
+
+  // -------- 7. INLINE 3-BUTTON ROW --------
+  {
+    id: 'inline_buttons',
+    name: 'Inline 3-button row (per car)',
+    desc: 'After specs tables, in listicles',
+    fields: [
+      { id: 'car_name', label: 'Car model name', type: 'text', default: 'Patrol' },
+      { id: 'used_url', label: 'Used car URL (model-specific)', type: 'url', default: 'https://www.arabwheels.ae/used-cars/nissan-patrol/99555' },
+      { id: 'new_url', label: 'New car URL (model-specific)', type: 'url', default: 'https://www.arabwheels.ae/new-cars/nissan/patrol/' }
+    ],
+    render: (v) => `<div style="display:flex;gap:8px;flex-wrap:wrap;margin:16px 0;font-family:sans-serif;">
+  <a href="${v.used_url}" style="display:inline-block;padding:9px 18px;background-color:#ffffff !important;color:#0a1f3d !important;border:1.5px solid #0a1f3d !important;border-radius:6px;font-size:13px;font-weight:600;text-decoration:none !important;">Used ${escapeHTML(v.car_name)} for Sale</a>
+  <a href="${v.new_url}" style="display:inline-block;padding:9px 18px;background-color:#1565c0 !important;color:#ffffff !important;border-radius:6px;font-size:13px;font-weight:600;text-decoration:none !important;">New ${escapeHTML(v.car_name)} for Sale</a>
+  <a href="https://www.arabwheels.ae/used-cars/sell" style="display:inline-block;padding:9px 18px;background-color:#0f6e56 !important;color:#ffffff !important;border-radius:6px;font-size:13px;font-weight:600;text-decoration:none !important;">Post Your Ad</a>
+</div>`
+  },
+
+  // -------- 8. COMPETITOR PILLS --------
+  {
+    id: 'competitor_pills',
+    name: 'Competitor pill links',
+    desc: 'After comparison tables',
+    fields: [
+      { id: 'label', label: 'Section label', type: 'text', default: 'COMPARE SIMILAR MODELS ON ARABWHEELS' },
+      { id: 'pill1_name', label: 'Car 1 name', type: 'text', default: 'Toyota Land Cruiser' },
+      { id: 'pill1_url', label: 'Car 1 URL', type: 'url', default: 'https://www.arabwheels.ae/new-cars/toyota/land-cruiser/' },
+      { id: 'pill2_name', label: 'Car 2 name', type: 'text', default: 'Chevrolet Tahoe' },
+      { id: 'pill2_url', label: 'Car 2 URL', type: 'url', default: 'https://www.arabwheels.ae/new-cars/chevrolet/tahoe/' },
+      { id: 'pill3_name', label: 'Car 3 name', type: 'text', default: 'GMC Yukon' },
+      { id: 'pill3_url', label: 'Car 3 URL', type: 'url', default: 'https://www.arabwheels.ae/new-cars/gmc/yukon/' },
+      { id: 'pill4_name', label: 'Car 4 name (optional)', type: 'text', default: '' },
+      { id: 'pill4_url', label: 'Car 4 URL (optional)', type: 'url', default: '' }
+    ],
+    render: (v) => {
+      const pills = [];
+      for (let i = 1; i <= 4; i++) {
+        if (v[`pill${i}_name`]) {
+          pills.push(`<a href="${v[`pill${i}_url`]}" style="padding:6px 16px;border:1px solid #ccc;border-radius:20px;font-size:12px;font-weight:500;color:#333333 !important;text-decoration:none !important;background-color:#ffffff !important;">${escapeHTML(v[`pill${i}_name`])}</a>`);
+        }
+      }
+      return `<div style="margin:20px 0;font-family:sans-serif;">
+  <div style="font-size:11px;font-weight:700;color:#888;letter-spacing:.5px;margin-bottom:8px;">${escapeHTML(v.label)}</div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap;">
+    ${pills.join('\n    ')}
+  </div>
+</div>`;
+    }
+  },
+
+  // -------- 9. VIEW LISTINGS CARD --------
+  {
+    id: 'listing_card',
+    name: 'View listings card (with price)',
+    desc: 'For "Top 5" listicles, after each car',
+    fields: [
+      { id: 'car_name', label: 'Car name + year', type: 'text', default: 'Toyota Corolla 2020' },
+      { id: 'price_range', label: 'Price range', type: 'text', default: 'AED 38,000 – 48,000' },
+      { id: 'used_url', label: 'Used car URL', type: 'url', default: 'https://www.arabwheels.ae/used-cars/toyota-corolla/99720' },
+      { id: 'new_url', label: 'New car URL', type: 'url', default: 'https://www.arabwheels.ae/new-cars/toyota/corolla/' }
+    ],
+    render: (v) => `<div style="background-color:#ffffff !important;border:2px solid #e0e0e0;border-radius:10px;padding:16px 20px;font-family:sans-serif;margin:16px 0;">
+  <div style="font-size:15px;font-weight:600;color:#333333 !important;margin-bottom:2px;">${escapeHTML(v.car_name)} on ArabWheels</div>
+  <div style="font-size:12px;color:#888888 !important;margin-bottom:12px;">${escapeHTML(v.price_range)}</div>
+  ${buildButtonsHTML(`Used ${v.car_name.split(' ')[1] || 'Cars'} for Sale`, v.used_url, `New ${v.car_name.split(' ')[1] || 'Cars'} for Sale`, v.new_url)}
+</div>`
+  },
+
+  // -------- 10. COMPARISON VERDICT --------
+  {
+    id: 'comparison_verdict',
+    name: 'Comparison verdict (Car A vs Car B)',
+    desc: 'End of comparison articles',
+    fields: [
+      { id: 'subhead', label: 'Description', type: 'textarea', default: 'Check the latest prices and listings for both cars on ArabWheels.' },
+      { id: 'car_a_name', label: 'Car A name', type: 'text', default: 'Nissan Patrol' },
+      { id: 'car_a_used_url', label: 'Car A used URL', type: 'url', default: 'https://www.arabwheels.ae/used-cars/nissan-patrol/99555' },
+      { id: 'car_a_new_url', label: 'Car A new URL', type: 'url', default: 'https://www.arabwheels.ae/new-cars/nissan/patrol/' },
+      { id: 'car_b_name', label: 'Car B name', type: 'text', default: 'Hyundai Palisade' },
+      { id: 'car_b_used_url', label: 'Car B used URL', type: 'url', default: 'https://www.arabwheels.ae/used-cars/hyundai-palisade/' },
+      { id: 'car_b_new_url', label: 'Car B new URL', type: 'url', default: 'https://www.arabwheels.ae/new-cars/hyundai/palisade/' }
+    ],
+    render: (v) => `<div style="background-color:#0a1f3d !important;border-radius:10px;padding:20px 24px;color:#ffffff !important;font-family:sans-serif;margin:24px 0;">
+  <div style="font-size:17px;font-weight:600;margin-bottom:4px;color:#ffffff !important;">Made your decision?</div>
+  <div style="font-size:12px;opacity:.75;margin-bottom:14px;color:#ffffff !important;">${escapeHTML(v.subhead)}</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <a href="${v.car_a_used_url}" style="display:inline-block;padding:9px 16px;background-color:#ffffff !important;color:#0a1f3d !important;border:1.5px solid #0a1f3d !important;border-radius:6px;font-size:12px;font-weight:600;text-decoration:none !important;">${escapeHTML(v.car_a_name)} — Used</a>
+    <a href="${v.car_a_new_url}" style="display:inline-block;padding:9px 16px;background-color:#1565c0 !important;color:#ffffff !important;border-radius:6px;font-size:12px;font-weight:600;text-decoration:none !important;">${escapeHTML(v.car_a_name)} — New</a>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+    <a href="${v.car_b_used_url}" style="display:inline-block;padding:9px 16px;background-color:#ffffff !important;color:#0a1f3d !important;border:1.5px solid #0a1f3d !important;border-radius:6px;font-size:12px;font-weight:600;text-decoration:none !important;">${escapeHTML(v.car_b_name)} — Used</a>
+    <a href="${v.car_b_new_url}" style="display:inline-block;padding:9px 16px;background-color:#1565c0 !important;color:#ffffff !important;border-radius:6px;font-size:12px;font-weight:600;text-decoration:none !important;">${escapeHTML(v.car_b_name)} — New</a>
+  </div>
+  <div style="margin-top:10px;">
+    <a href="https://www.arabwheels.ae/used-cars/sell" style="display:inline-block;padding:9px 18px;background-color:#0f6e56 !important;color:#ffffff !important;border-radius:6px;font-size:13px;font-weight:600;text-decoration:none !important;">Post Your Ad</a>
+  </div>
+</div>`
+  }
+];
+
+// ============================================================
+// STATE
+// ============================================================
+let activeTemplate = null;
+let formValues = {};
+let activeFormat = 'html';
+
+// ============================================================
+// HELPERS
+// ============================================================
+function escapeHTML(str) {
+  if (str == null) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+
+// ============================================================
+// RENDER TEMPLATE LIST
+// ============================================================
+function renderTemplates() {
+  const list = document.getElementById('templateList');
+  list.innerHTML = TEMPLATES.map((t, i) => `
+    <div class="template-item ${activeTemplate?.id === t.id ? 'active' : ''}" data-id="${t.id}">
+      <div class="ti-name">${i+1}. ${t.name}</div>
+      <div class="ti-desc">${t.desc}</div>
+    </div>
+  `).join('');
+  list.querySelectorAll('.template-item').forEach(el => {
+    el.addEventListener('click', () => selectTemplate(el.dataset.id));
+  });
+}
+
+// ============================================================
+// SELECT TEMPLATE
+// ============================================================
+function selectTemplate(id) {
+  activeTemplate = TEMPLATES.find(t => t.id === id);
+  formValues = {};
+  activeTemplate.fields.forEach(f => {
+    formValues[f.id] = f.default || '';
+  });
+  document.getElementById('templateBadge').textContent = activeTemplate.name;
+  renderTemplates();
+  renderForm();
+  renderPreview();
+}
+
+// ============================================================
+// RENDER FORM
+// ============================================================
+function renderForm() {
+  const container = document.getElementById('formContainer');
+  if (!activeTemplate) return;
+
+  container.innerHTML = activeTemplate.fields.map(f => {
+    const val = formValues[f.id] || '';
+    let inputHTML = '';
+
+    if (f.type === 'textarea') {
+      inputHTML = `<textarea id="field-${f.id}" placeholder="${f.placeholder || ''}">${escapeHTML(val)}</textarea>`;
+    } else if (f.type === 'select') {
+      inputHTML = `<select id="field-${f.id}">
+        ${f.options.map(o => `<option value="${o.v}" ${val === o.v ? 'selected' : ''}>${o.v}</option>`).join('')}
+      </select>`;
+    } else {
+      inputHTML = `<input type="${f.type}" id="field-${f.id}" placeholder="${f.placeholder || ''}" value="${escapeHTML(val)}">`;
+    }
+
+    let helperHTML = '';
+    if (f.helper === 'used') {
+      helperHTML = `<div class="url-helper">
+        <button data-target="${f.id}" data-url="${URL_DEFAULTS.used_search}">All used cars</button>
+        <button data-target="${f.id}" data-url="${URL_DEFAULTS.used_dubai}">Dubai</button>
+        <button data-target="${f.id}" data-url="${URL_DEFAULTS.used_sharjah}">Sharjah</button>
+        <button data-target="${f.id}" data-url="${URL_DEFAULTS.used_abu_dhabi}">Abu Dhabi</button>
+      </div>`;
+    } else if (f.helper === 'new') {
+      helperHTML = `<div class="url-helper">
+        <button data-target="${f.id}" data-url="${URL_DEFAULTS.new_search}">All new cars</button>
+        <button data-target="${f.id}" data-url="https://www.arabwheels.ae/new-cars/toyota/">Toyota</button>
+        <button data-target="${f.id}" data-url="https://www.arabwheels.ae/new-cars/nissan/">Nissan</button>
+        <button data-target="${f.id}" data-url="https://www.arabwheels.ae/new-cars/tesla/">Tesla</button>
+      </div>`;
+    }
+
+    return `<div class="field">
+      <label>${f.label}<span class="hint">${f.type === 'url' ? 'URL' : ''}</span></label>
+      ${inputHTML}
+      ${helperHTML}
+    </div>`;
+  }).join('');
+
+  // Bind input events
+  activeTemplate.fields.forEach(f => {
+    const el = document.getElementById(`field-${f.id}`);
+    if (el) {
+      el.addEventListener('input', e => {
+        formValues[f.id] = e.target.value;
+        renderPreview();
+      });
+      if (f.type === 'select') {
+        el.addEventListener('change', e => {
+          formValues[f.id] = e.target.value;
+          renderPreview();
+        });
+      }
+    }
+  });
+
+  // URL helper buttons
+  container.querySelectorAll('.url-helper button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.target;
+      const url = btn.dataset.url;
+      formValues[target] = url;
+      document.getElementById(`field-${target}`).value = url;
+      renderPreview();
+    });
+  });
+}
+
+// ============================================================
+// RENDER PREVIEW + CODE OUTPUT
+// ============================================================
+function renderPreview() {
+  if (!activeTemplate) return;
+  const html = activeTemplate.render(formValues);
+  document.getElementById('preview').innerHTML = html;
+  renderCode();
+}
+
+// ============================================================
+// CODE GENERATION (HTML / React / React Native)
+// ============================================================
+function renderCode() {
+  if (!activeTemplate) return;
+  const html = activeTemplate.render(formValues);
+  let output = '';
+
+  if (activeFormat === 'html') {
+    output = `<!-- ArabWheels widget: ${activeTemplate.name} -->\n${html}`;
+    document.getElementById('codeHeadLabel').textContent = 'HTML — paste into WordPress';
+  } else if (activeFormat === 'react') {
+    output = htmlToReact(html, activeTemplate.name);
+    document.getElementById('codeHeadLabel').textContent = 'React component';
+  } else if (activeFormat === 'rn') {
+    output = htmlToReactNative(html, activeTemplate);
+    document.getElementById('codeHeadLabel').textContent = 'React Native (iOS/Android)';
+  }
+
+  document.getElementById('codeOutput').textContent = output;
+}
+
+// ----- Convert HTML to React JSX -----
+function htmlToReact(html, name) {
+  // Convert style="..." to style={{...}}
+  let jsx = html.replace(/style="([^"]*)"/g, (_, styles) => {
+    const obj = styles.split(';').filter(Boolean).map(s => {
+      const [k, v] = s.split(':');
+      const key = k.trim().replace(/-([a-z])/g, (_, c) => c.toUpperCase());
+      return `${key}: '${v.trim()}'`;
+    }).join(', ');
+    return `style={{${obj}}}`;
+  });
+  jsx = jsx.replace(/class=/g, 'className=');
+  const componentName = name.replace(/[^a-zA-Z]/g, '') + 'Widget';
+  return `// ArabWheels widget: ${name}
+import React from 'react';
+
+export default function ${componentName}() {
+  return (
+    ${jsx.split('\n').join('\n    ')}
+  );
+}`;
+}
+
+// ----- Convert to React Native -----
+function htmlToReactNative(html, template) {
+  const v = formValues;
+  const componentName = template.name.replace(/[^a-zA-Z]/g, '') + 'Widget';
+
+  // Extract the structure based on template type — simplified RN component
+  return `// ArabWheels widget: ${template.name}
+// Works on iOS and Android via React Native
+import React from 'react';
+import { View, Text, TouchableOpacity, Linking, StyleSheet } from 'react-native';
+
+export default function ${componentName}() {
+  const openURL = (url) => Linking.openURL(url);
+
+  return (
+    <View style={styles.container}>
+      ${getRNContent(template, v)}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    backgroundColor: '${getBgColor(template.id)}',
+    borderRadius: 10,
+    padding: 20,
+    marginVertical: 16,
+  },
+  headline: {
+    fontSize: 17,
+    fontWeight: '600',
+    color: '${getTextColor(template.id)}',
+    marginBottom: 4,
+  },
+  subhead: {
+    fontSize: 13,
+    color: '${getSubColor(template.id)}',
+    marginBottom: 14,
+    opacity: 0.85,
+  },
+  buttonRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  btnNavy: {
+    backgroundColor: '#ffffff',
+    borderWidth: 1.5,
+    borderColor: '#0a1f3d',
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: 6,
+  },
+  btnBlue: {
+    backgroundColor: '#1565c0',
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: 6,
+  },
+  btnGreen: {
+    backgroundColor: '#0f6e56',
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: 6,
+  },
+  btnText: {
+    color: '#fff',
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  btnTextNavy: {
+    color: '#0a1f3d',
+    fontSize: 12,
+    fontWeight: '600',
+  },
+});`;
+}
+
+function getBgColor(id) {
+  if (id === 'navy_cta' || id === 'city_cta' || id === 'comparison_verdict') return '#0a1f3d';
+  if (id === 'blue_outline') return '#e8f0fb';
+  if (id === 'teal_ev') return '#e0f2f1';
+  if (id === 'fuel_cost') return '#0a1f3d';
+  if (id === 'end_green') return '#ffffff';
+  return '#ffffff';
+}
+function getTextColor(id) {
+  if (id === 'blue_outline') return '#0d47a1';
+  if (id === 'teal_ev') return '#004d40';
+  if (id === 'end_green') return '#1b5e20';
+  if (['navy_cta','city_cta','comparison_verdict','fuel_cost'].includes(id)) return '#ffffff';
+  return '#1a1a1a';
+}
+function getSubColor(id) {
+  if (id === 'blue_outline') return '#1565c0';
+  if (id === 'teal_ev') return '#00695c';
+  if (id === 'end_green') return '#555555';
+  if (['navy_cta','city_cta','comparison_verdict','fuel_cost'].includes(id)) return '#ffffff';
+  return '#666';
+}
+
+function getRNContent(template, v) {
+  const usedLabel = v.car_name ? `Used ${v.car_name} for Sale` : 'Used Cars for Sale';
+  const newLabel = v.car_name ? `New ${v.car_name} for Sale` : 'New Cars for Sale';
+  const usedURL = v.used_url || URL_DEFAULTS.used_search;
+  const newURL = v.new_url || URL_DEFAULTS.new_search;
+
+  return `<Text style={styles.headline}>${escapeRN(v.headline || 'Looking for a car?')}</Text>
+      <Text style={styles.subhead}>${escapeRN(v.subhead || '')}</Text>
+      <View style={styles.buttonRow}>
+        <TouchableOpacity style={styles.btnNavy} onPress={() => openURL('${usedURL}')}>
+          <Text style={styles.btnTextNavy}>${escapeRN(usedLabel)}</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.btnBlue} onPress={() => openURL('${newURL}')}>
+          <Text style={styles.btnText}>${escapeRN(newLabel)}</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.btnGreen} onPress={() => openURL('https://www.arabwheels.ae/used-cars/sell')}>
+          <Text style={styles.btnText}>Post Your Ad</Text>
+        </TouchableOpacity>
+      </View>`;
+}
+
+function escapeRN(s) {
+  return String(s || '').replace(/'/g, "\\'");
+}
+
+// ============================================================
+// TAB SWITCHING
+// ============================================================
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    activeFormat = tab.dataset.format;
+    renderCode();
+  });
+});
+
+// ============================================================
+// COPY TO CLIPBOARD
+// ============================================================
+document.getElementById('copyBtn').addEventListener('click', async () => {
+  const code = document.getElementById('codeOutput').textContent;
+  if (!code || code === 'Select a template to see the code.') return;
+  try {
+    await navigator.clipboard.writeText(code);
+    const btn = document.getElementById('copyBtn');
+    btn.textContent = 'Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.textContent = 'Copy';
+      btn.classList.remove('copied');
+    }, 2000);
+  } catch (err) {
+    // Fallback for older browsers
+    const ta = document.createElement('textarea');
+    ta.value = code;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    const btn = document.getElementById('copyBtn');
+    btn.textContent = 'Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.textContent = 'Copy';
+      btn.classList.remove('copied');
+    }, 2000);
+  }
+});
+
+// ============================================================
+// INIT
+// ============================================================
+renderTemplates();
+selectTemplate('navy_cta'); // Auto-select first template
+</script>
+
+</body>
+</html>
